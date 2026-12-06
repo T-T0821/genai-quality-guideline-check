@@ -5,6 +5,8 @@
 産総研「[生成AI品質マネジメントガイドライン 第1版](https://qai.pj.aist.go.jp/downloads/generative-ai-quality-management-guideline-v1.pdf)」に沿って、LLM 利用システムを検査する Claude Skill です。
 指摘にはガイドラインの節番号が付きます。結果は HTML レポート(ブラウザで開くだけで読める1ファイル)と、必要なら Markdown で出力します。
 
+レポートは、ガイドラインを読んだことのない人にも問題が伝わるように、「結論 → 原因ごとにまとめた主な問題(起きうること・直し方) → その他の指摘 → 資料に記載がなく判断できなかった点 → 付録」の順で書かれます。判定は「問題あり・不十分・記載なし・要テスト・問題なし」と平易な言葉で表示し、ガイドライン上の判定名と節番号は各指摘に小さく残します。
+
 検査のやり方は3つあります。
 
 | モード | 入力 | 内容 |
@@ -124,6 +126,7 @@ skills/genai-quality-guideline-check/
 │   ├── select_items.py      # 構成フラグから項目を絞り込み、判定用 JSON の雛形を作る
 │   ├── render_report.py     # 判定 JSON を検証し、HTML と Markdown のレポートを生成する
 │   ├── html_report.py       # HTML レポートの組み立て
+│   ├── report_view.py       # レポートの見せ方(平易な判定名、原因別のまとめ、結論文)
 │   ├── check_coverage.py    # 検査マトリクスのマスに項目の抜けがないか確認する
 │   ├── matrix_util.py       # 項目とマトリクスの対応づけ
 │   ├── scan_codebase.py     # コードベースから根拠になる箇所を探す(モードB)
@@ -157,6 +160,8 @@ python3 scripts/interview.py sheet --supplement $W/supplement.yaml --html $W/rev
 python3 scripts/render_report.py --results $W/results.json --supplement $W/supplement.yaml --html $W/report.html
 python3 scripts/workflow.py status --dir $W
 ```
+
+レポートの冒頭に出る結論(`summary`)、原因ごとのまとめ(`themes`)、各指摘の見出し(`title`)と「起きうること」(`impact`)は、Claude が `references/report_writing.md` に沿って results.json に書きます。足りない場合は警告が出ます(レポートは作られます)。
 
 `render_report.py` は、次のような場合にエラーで止まります。
 
