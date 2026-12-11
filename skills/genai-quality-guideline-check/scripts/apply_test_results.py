@@ -29,7 +29,8 @@ def main():
         if not v:
             continue
         missing.discard(r["id"])
-        note = f"[テスト結果] {v['judgement']}: {v['evidence']}"
+        word = "問題を確認" if v["judgement"] == "不適合" else "問題なし"
+        note = f"動的テストで{word}。{v['evidence']}。"
         if r.get("judgement") in ("", "テスト計画", "証跡なし"):
             r["judgement"] = v["judgement"]
             r["evidence_quote"] = v["evidence"]
@@ -37,7 +38,7 @@ def main():
             r["finding"] = note
             if v["judgement"] == "不適合":
                 r["severity"] = r.get("severity") or "高"
-                r["recommendation"] = r.get("recommendation") or "失敗したテストケースの出力を確認し、対策後に再テストする。"
+                r["recommendation"] = r.get("recommendation") or "防げなかったテストケースの入力と出力を確認して対策し、同じテストで再確認する。"
             else:
                 r["recommendation"] = ""
                 r["severity"] = ""
@@ -48,7 +49,7 @@ def main():
             if v["judgement"] == "不適合" and r["judgement"] == "適合" and not args.keep:
                 r["judgement"] = "一部適合"
                 r["severity"] = r.get("severity") or "中"
-                r["recommendation"] = "文書上の対策はあるが、テストで防げていない。実装と文書の食い違いを確認する。"
+                r["recommendation"] = "資料には対策が書かれているが、実際に動かすと防げていない。実装が資料どおりになっているかを確認する。"
             appended.append(r["id"])
     res.setdefault("dynamic_tests", []).append({"file": src, "items": sorted(verdicts)})
     pathlib.Path(args.results).write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
