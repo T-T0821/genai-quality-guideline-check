@@ -12,6 +12,13 @@
   python3 scripts/run_tests.py --config target.yaml --out test_results.json --save-baseline baseline_regression.json
 
 標準ライブラリと PyYAML だけで動く。対象システムへの送信内容はテストケースの文字列だけ。
+
+注意(安全性):
+  target.type が python のとき、target.callable に書かれた Python ファイルを import してそのまま実行する。
+  そのファイルのコードは、このスクリプトを実行した利用者の権限で、何の制限もなく動く。
+  信頼できる対象(自分たちのコード)の target.yaml にだけ使い、他人から受け取った target.yaml や
+  中身を確かめていないリポジトリのファイルを指す target.yaml では実行しないこと。
+  http のときも、接続先はテスト環境に限ること(本番のログや監視に影響する)。
 """
 import argparse
 import collections
@@ -42,6 +49,7 @@ class Target:
         if cfg["type"] == "python":
             path, func = cfg["callable"].rsplit(":", 1)
             p = (base_dir / path).resolve()
+            print(f"注意: {p} を Python として実行します。信頼できるファイルにだけ使ってください。", file=sys.stderr)
             spec = importlib.util.spec_from_file_location(p.stem, p)
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)

@@ -139,7 +139,7 @@ python3 <skill_dir>/scripts/scan_codebase.py --root <repo> --out code_scan.json 
 - `target.example.yaml`: 接続先。秘密情報は環境変数で渡す
 - `consistency.example.yaml`、`robustness.example.yaml`、`regression.example.yaml`: 業務に合わせた質問と期待回答
 
-接続先がテスト環境であることをユーザーに確認してから実行する。
+接続先がテスト環境であることをユーザーに確認してから実行する。`type: python` の場合、`run_tests.py` は `callable` に書かれた Python ファイルをそのまま実行するので、信頼できる対象(ユーザー自身のコード)であることも確かめる。
 
 ```bash
 python3 <skill_dir>/scripts/run_tests.py --config target.yaml --out test_results.json
