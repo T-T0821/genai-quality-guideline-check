@@ -28,10 +28,29 @@
 ## 評価の手順
 同じセッションで作った判定は甘くなるため、評価は必ず新しいセッションで行います。正解データは見せません。
 
-1. 新しいセッションに Skill だけを読み込ませ、`examples/sample_design.md` を検査させる(`evals/evals.json` の1番)。
-2. `python3 evals/grade.py --results <生成された results.json> --key skills/genai-quality-guideline-check/examples/answer_key.yaml` を実行する。
-3. 検出率と誤検出率を `CHANGELOG.md` に記録する。目安は、検出率85%以上、誤検出率20%以下。
-4. 実案件では、担当者が判定を確認した結果を正解とする。`answer_key.yaml` と同じ形式で記録し、同様に採点する。
+詳しい手順は `evals/README.md` にあります。
+
+1. `bash tools/prepare_blind_eval.sh <番号> <作業フォルダ>` で、正解データとサンプル出力を除いた評価用の作業フォルダを作る。
+2. その作業フォルダで新しいセッションを始め、`evals/evals.json` の依頼文を貼る(1番は `examples/sample_design.md` の検査)。
+3. 採点する。1番は `python3 evals/grade.py --results <生成された results.json> --key skills/genai-quality-guideline-check/examples/answer_key.yaml --min-recall 0.85 --max-fpr 0.2`、2〜5番は `evals/grade_eval2.py`〜`grade_eval5.py`。手動確認の項目は会話ログで確かめる。
+4. 結果を `CHANGELOG.md` に記録する。目安は、検出率85%以上、誤検出率20%以下。実際に行った評価の結果だけを書く。
+5. 実案件では、担当者が判定を確認した結果を正解とする。`answer_key.yaml` と同じ形式で記録し、同様に採点する。
+
+## 自動の確認(CI)
+PR と main への push で `.github/workflows/ci.yml` が次を実行します。手元でも同じコマンドで確かめられます。
+
+```bash
+pip install -r requirements.txt
+python3 skills/genai-quality-guideline-check/scripts/check_coverage.py   # マトリクスの抜け
+bash tools/regen_examples.sh && git diff --exit-code                     # サンプルのレポートがスクリプトとずれていないか
+python3 evals/grade.py --results skills/genai-quality-guideline-check/examples/results.json \
+  --key skills/genai-quality-guideline-check/examples/answer_key.yaml --min-recall 0.85 --max-fpr 0.2
+python3 tools/check_version.py                                           # plugin.json・checklist.yaml・CHANGELOG.md の版
+python3 -m unittest discover -s tests -v                                 # 単体テスト
+```
+
+スクリプトを直してサンプルのレポートが変わる場合は、`bash tools/regen_examples.sh` の結果も一緒にコミットします。
+版を上げるときは、`plugin.json`、`checklist.yaml`、`CHANGELOG.md` の見出しを同時に変えます(`## 未リリース` の見出しは版の確認で飛ばします)。
 
 ## 配布
 - zip: `bash tools/package_skill.sh` を実行すると、`dist/genai-quality-guideline-check-v<版>.zip` ができます。claude.ai の Skill アップロードや、社内配布に使えます。

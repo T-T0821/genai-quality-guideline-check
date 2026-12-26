@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """検査マトリクス(付録 表3・表4)のマスのうち、チェック項目が1つもないマスを一覧する。
-チェックリストを編集したときの抜け漏れ確認に使う。
+チェックリストを編集したときの抜け漏れ確認に使う。抜けがあると終了コード 1 で終わる(CI で使う)。
 
 使い方: python3 scripts/check_coverage.py
 """
@@ -27,7 +27,8 @@ def main():
     print(f"マトリクスのマス {len(cells)} 個中 {len(covered)} 個にチェック項目あり、{len(missing)} 個なし")
     for (char, comp) in sorted(missing, key=lambda x: (cells[x], x[1], x[0])):
         print(f"  未対応: {comp} × {char} ({'表3' if cells[(char, comp)] == 'component_quality' else '表4'})")
+    return 1 if missing else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

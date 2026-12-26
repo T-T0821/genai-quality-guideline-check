@@ -10,7 +10,7 @@ target:
   response_path: answer            # 応答JSONのどこに回答があるか(ドット区切り。例: data.output.text)
   timeout_sec: 60
   interval_sec: 0.5                # 連続呼び出しの間隔(レート制限への配慮)
-  # Python 関数を直接呼ぶ場合:
+  # Python 関数を直接呼ぶ場合(run_tests.py がそのファイルをそのまま実行する。信頼できるコードにだけ使う):
   # type: python
   # callable: path/to/module.py:function_name   # 文字列を受け取り文字列を返す関数
 

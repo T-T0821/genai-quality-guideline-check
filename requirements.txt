@@ -1,0 +1,2 @@
+# スクリプト(skills/genai-quality-guideline-check/scripts/、evals/、tools/)が使う外部ライブラリ。ほかは標準ライブラリだけ。
+PyYAML>=6.0

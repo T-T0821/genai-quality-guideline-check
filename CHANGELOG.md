@@ -1,5 +1,13 @@
 # 変更履歴
 
+## 未リリース
+- CI を追加した(`.github/workflows/ci.yml`)。PR と main への push で、スクリプトの構文、検査マトリクスの抜け(`check_coverage.py`)、サンプルのレポートとスクリプトのずれ(`tools/regen_examples.sh` のあと `git diff --exit-code`)、サンプルの判定の採点(`grade.py`)、版の表記の一致(`tools/check_version.py`)、単体テストを確かめる。
+- `requirements.txt` を追加した(PyYAML)。
+- 評価2〜5の採点スクリプト(`evals/grade_eval2.py`〜`grade_eval5.py`)と、盲検評価の手順(`evals/README.md`)、評価用の作業フォルダを作る `tools/prepare_blind_eval.sh` を追加した。新しいセッションでの評価結果はまだない。
+- 単体テスト(`tests/`)を追加した。未レビューの回答だけでは「適合」にできないこと、未承認のタスクには指示書を作らず修正にも進めないこと、承認から1年を過ぎた回答が聞き直しに回ることなどを確かめる。
+- `check_coverage.py` は、マトリクスに抜けがあると終了コード 1 で終わるようにした。`grade.py` に `--min-recall` と `--max-fpr` を加えた。
+- `run_tests.py` が target.yaml の Python ファイルをそのまま実行することを README・SKILL.md・雛形に明記し、実行時にも注意を出すようにした。
+
 ## 0.8.0
 - レポートを、問題が伝わる構成と言い回しに作り直した(HTML・Markdown とも)。
   - 冒頭に結論を置いた。件数から作る一文と、Claude が書く結論の文章(`summary`)、主な問題の一覧。
