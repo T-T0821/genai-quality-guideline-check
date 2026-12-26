@@ -135,8 +135,15 @@ skills/genai-quality-guideline-check/
 ├── testsuites/injection_ja.yaml # 攻撃プロンプト集(カナリア方式、18件)
 ├── assets/templates/        # 動的テストの設定・テストケースの雛形
 └── examples/                # 架空の設計書・サンプル実装と、それを検査した結果
-evals/                       # 採点スクリプトと評価用プロンプト
-tools/package_skill.sh       # 配布用 zip の作成
+evals/                       # 評価用プロンプト(evals.json)、採点スクリプト(1〜5番)、盲検評価の手順(README.md)
+tests/                       # 単体テスト(python3 -m unittest discover -s tests -v)
+tools/
+├── package_skill.sh         # 配布用 zip の作成
+├── prepare_blind_eval.sh    # 盲検評価用の作業フォルダを作る
+├── regen_examples.sh        # examples/ のレポートを作り直す(CI でずれを確かめる)
+└── check_version.py         # plugin.json・checklist.yaml・CHANGELOG.md の版の一致を確かめる
+requirements.txt             # スクリプトが使う外部ライブラリ(PyYAML)
+.github/workflows/ci.yml     # PR と main への push で、上の確認と単体テストを実行する
 ```
 
 ## 使い方
@@ -145,6 +152,7 @@ tools/package_skill.sh       # 配布用 zip の作成
    - **Claude Code(プラグインとして)**: `claude plugin marketplace add T-T0821/genai-quality-guideline-check` のあと `claude plugin install genai-quality-guideline-check@genai-quality-guideline`。Skill は `/genai-quality-guideline-check:genai-quality-guideline-check` で呼べます。
    - **Claude Code(Skill として)**: `skills/genai-quality-guideline-check/` を `~/.claude/skills/` かプロジェクトの `.claude/skills/` に置きます。
    - **claude.ai**: `bash tools/package_skill.sh` で作った zip を「設定 → 機能 → Skills」からアップロードします。
+   - スクリプトは Python 3 と PyYAML で動きます。PyYAML がなければ `pip install -r requirements.txt` で入れます。
 2. 設計書やシステムプロンプトを渡して「生成AI品質ガイドラインで検査して」と依頼します。
 3. Skill は、次の順で検査を進めます。
 
@@ -183,7 +191,7 @@ python3 scripts/workflow.py status --dir $W
 ただし、このサンプルと判定は同じセッションで作ったため、評価としては甘めです。
 本当の性能を測るには、次の2つが必要です。
 
-- 新しいセッションでの盲検評価(`MAINTENANCE.md` の評価手順)
+- 新しいセッションでの盲検評価(`evals/README.md`。5つの評価それぞれに採点スクリプトがあります)
 - 自社の設計書・コードでの評価
 
 ## 今後のフェーズ
