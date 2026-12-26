@@ -27,7 +27,7 @@ NUM_RE = re.compile(r"(\d+)(?:\s*[-–〜~]\s*L?(\d+))?")
 def cited_lines(text, filename):
     """文中の「bot.py:52」「bot.py 50〜53行目」「bot.py:12, 15」などから行番号を集める。"""
     lines = set()
-    loc_re = re.compile(re.escape(filename) + r"\s*(?:[:：]|の|\s|\()?\s*((?:L?\d+(?:\s*[-–〜~]\s*L?\d+)?\s*(?:行目?)?\s*[,、]?\s*)+)")
+    loc_re = re.compile(re.escape(filename) + r"\s*(?:[:：]|の|\s|\(|（)?\s*((?:L?\d+(?:\s*[-–〜~]\s*L?\d+)?\s*(?:行目?)?\s*[,、]?\s*)+)")
     for m in loc_re.finditer(text or ""):
         for a, b in NUM_RE.findall(m.group(1)):
             a = int(a)
